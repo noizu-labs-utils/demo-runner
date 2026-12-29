@@ -29,6 +29,15 @@ if config_env() == :prod do
     http: [ip: ip, port: port],
     server: true
 
+  # Hologram 0.13 reads SECRET_KEY_BASE from the process environment at request
+  # time in prod (endpoint config alone no longer suffices there). When no env
+  # value is injected, publish the endpoint's configured secret so the env var
+  # is always present.
+  unless System.get_env("SECRET_KEY_BASE") do
+    secret = Application.fetch_env!(:demo_runner_web, DemoRunnerWeb.Endpoint)[:secret_key_base]
+    if is_binary(secret) and secret != "", do: System.put_env("SECRET_KEY_BASE", secret)
+  end
+
   # Public repo: the config.exs secret_key_base is a committed dev default
   # (it signs cookies for a sessionless landing page — low impact). Let
   # deployments rotate it via env without a code change, mirroring the
