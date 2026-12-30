@@ -30,11 +30,10 @@ if config_env() == :prod do
     server: true
 
   # Hologram 0.13 reads SECRET_KEY_BASE from the process environment at request
-  # time in prod (endpoint config alone no longer suffices there). When no env
-  # value is injected, publish the endpoint's configured secret so the env var
-  # is always present.
-  unless System.get_env("SECRET_KEY_BASE") do
-    secret = Application.fetch_env!(:demo_runner_web, DemoRunnerWeb.Endpoint)[:secret_key_base]
+  # time in prod (endpoint config alone no longer suffices there). When the env
+  # var is unset or empty, publish the endpoint's configured secret instead.
+  unless System.get_env("SECRET_KEY_BASE") in [nil, ""] do
+    secret = (Application.get_env(:demo_runner_web, DemoRunnerWeb.Endpoint) || [])[:secret_key_base]
     if is_binary(secret) and secret != "", do: System.put_env("SECRET_KEY_BASE", secret)
   end
 
